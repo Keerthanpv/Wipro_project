@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartEV Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="mission.css" />
+  <style>
+    .live-telemetry-panel { margin: 15px 0; }
+    .telemetry-readings { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .telemetry-readings > div { border: 1px solid var(--line); border-radius: 9px; padding: 14px 11px; background: #f7f9f8; }
+    .telemetry-readings span, .telemetry-readings small { display: block; color: var(--muted); font-size: 10px; }
+    .telemetry-readings b { display: block; margin: 8px 0 5px; font: 500 20px 'DM Mono', monospace; }
+    @media (max-width: 1050px) { .telemetry-readings { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 760px) { .telemetry-readings { grid-template-columns: 1fr 1fr; } }
+  </style>
+  </head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">S</span><span>Smart<span>EV</span></span></div>
+      <div class="side-label">CONTROL CENTER</div>
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="overview"><span>◈</span> Overview</button>
+        <button class="nav-item" data-view="controls"><span>◉</span> Body controls</button>
+        <button class="nav-item" data-view="can"><span>⌁</span> CAN monitor</button>
+        <button class="nav-item" data-view="diagnostics"><span>⌁</span> OBD diagnostics</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="connection"><i></i><span>Simulation online</span></div>
+        <div class="mono muted">BUILD 1.0.0 · 70 SEC RUN</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">VEHICLE CONTROL SYSTEM / LIVE SIMULATION</p><h1>Good morning, operator.</h1></div>
+        <div class="header-actions"><span class="date mono" id="clock">--:--:--</span><button class="icon-btn" id="resetBtn" title="Reset simulation">↻</button></div>
+      </header>
+
+      <section class="view" id="overviewView">
+        <div class="hero-row">
+          <div class="hero-copy"><span class="pill green"><i></i> SYSTEM NOMINAL</span><h2>Drive with <em>confidence.</em></h2><p>Unified visibility across the EV powertrain, safety sensors and vehicle network.</p></div>
+          <div class="hero-art" aria-label="Stylized electric vehicle illustration"><div class="road-lines"></div><div class="car"><div class="car-window"></div><div class="car-light"></div><div class="wheel left"></div><div class="wheel right"></div></div><div class="spark s1">+</div><div class="spark s2">+</div></div>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="metric-card"><div class="metric-head"><span>VEHICLE SPEED</span><span class="metric-icon cyan">↗</span></div><strong id="speedValue">40.0</strong><small>km/h</small><div class="meter"><b id="speedMeter"></b></div><div class="metric-foot"><span id="speedStatus">Normal speed</span><span>target <b id="targetValue">40</b></span></div></article>
+          <article class="metric-card"><div class="metric-head"><span>BATTERY CHARGE</span><span class="metric-icon lime">ϟ</span></div><strong id="chargeValue">80.0</strong><small>%</small><div class="meter lime-meter"><b id="chargeMeter"></b></div><div class="metric-foot"><span>50 Ah pack</span><span id="chargeStatus">Healthy</span></div></article>
+          <article class="metric-card"><div class="metric-head"><span>COOLANT TEMP</span><span class="metric-icon orange">≈</span></div><strong id="coolantValue">25.0</strong><small>°C</small><div class="metric-foot"><span id="fanStatus">Fan off</span><span>safe &lt; 90°C</span></div></article>
+          <article class="metric-card"><div class="metric-head"><span>VEHICLE STATE</span><span class="metric-icon purple">●</span></div><strong class="state-value" id="stateValue">CRUISE</strong><div class="metric-foot"><span id="warningStatus">No active warnings</span><span class="mono" id="tickValue">T+00</span></div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel control-panel"><div class="panel-title"><div><span class="eyebrow">BODY CONTROL MODULE</span><h3>Cabin & exterior</h3></div><span class="live-dot">LIVE</span></div><div class="control-list">
+            <div class="control-row"><div class="control-symbol">☼</div><div><b>Headlights</b><small id="headlightText">Currently off</small></div><button class="toggle" id="headlightToggle" aria-label="Toggle headlights"><span></span></button></div>
+            <div class="control-row"><div class="control-symbol">♫</div><div><b>Media system</b><small id="mediaText">Audio enabled</small></div><button class="toggle on" id="mediaToggle" aria-label="Toggle media"><span></span></button></div>
+            <div class="control-row"><div class="control-symbol">❄</div><div><b>Cooling fan</b><small id="fanText">Automatic hysteresis</small></div><span class="status-chip" id="fanChip">OFF</span></div>
+          </div></article>
+          <article class="panel"><div class="panel-title"><div><span class="eyebrow">SAFETY ARBITRATION</span><h3>Priority stack</h3></div><span class="shield">◇</span></div><div class="priority-list"><div class="priority-row high"><span>01</span><b>Battery over-temperature</b><small>STOPPED</small></div><div class="priority-row"><span>02</span><b>Obstacle fusion</b><small>BRAKE</small></div><div class="priority-row"><span>03</span><b>V2V brake warning</b><small>SLOW</small></div><div class="priority-row"><span>04</span><b>Low battery limit</b><small>30 km/h</small></div><div class="priority-row"><span>05</span><b>Driver request</b><small>40 km/h</small></div></div></article>
+        </div>
+
+        <div class="content-grid lower-grid">
+          <article class="panel chart-panel"><div class="panel-title"><div><span class="eyebrow">TELEMETRY</span><h3>Speed over session</h3></div><span class="legend"><i></i> Actual <i class="target"></i> Target</span></div><div class="chart-wrap"><svg viewBox="0 0 700 190" preserveAspectRatio="none" aria-label="Speed telemetry chart"><path class="gridline" d="M0 30H700 M0 85H700 M0 140H700"/><path class="target-line" id="targetPath" d="M0 95 L80 95 L150 80 L220 80 L280 80 L350 80 L420 80 L490 80 L560 80 L630 80 L700 80"/><path class="speed-line" id="speedPath" d="M0 130 L80 120 L150 95 L220 88 L280 90 L350 85 L420 86 L490 84 L560 84 L630 82 L700 82"/><circle class="chart-point" id="chartPoint" cx="0" cy="130" r="5"/></svg><div class="chart-labels"><span>T+00</span><span>T+10</span><span>T+20</span><span>T+30</span><span>T+40</span><span>T+50</span><span>T+60</span><span>T+70</span></div></div></article>
+          <article class="panel activity-panel"><div class="panel-title"><div><span class="eyebrow">EVENT STREAM</span><h3>Latest activity</h3></div><button class="text-btn" id="clearActivity">Clear</button></div><div class="activity-list" id="activityList"></div></article>
+        </div>
+
+        <div class="content-grid mission-grid">
+          <article class="panel mission-panel"><div class="panel-title"><div><span class="eyebrow">70-SECOND DRIVE</span><h3>Mission timeline</h3></div><span class="mono" id="missionMode">START CHARGE 80%</span></div><div class="mission-steps" id="missionSteps"><div data-mission="wake"><b>00</b><span>Wake</span><small>CRUISE</small></div><div data-mission="highway"><b>10</b><span>Highway</span><small>90 km/h</small></div><div data-mission="attack"><b>15</b><span>Attack</span><small>Reject frames</small></div><div data-mission="obstacle"><b>20</b><span>Obstacle</span><small>Fused BRAKE</small></div><div data-mission="road"><b>25</b><span>Road closed</span><small>A* replan</small></div><div data-mission="v2v"><b>35</b><span>V2V</span><small>SLOW</small></div><div data-mission="heat"><b>45</b><span>Heat</span><small>Fan / fault</small></div><div data-mission="obd"><b>60</b><span>OBD</span><small>Readout</small></div></div></article>
+          <article class="panel sensor-panel"><div class="panel-title"><div><span class="eyebrow">SENSOR FUSION</span><h3>Collision forecast</h3></div><span class="status-chip" id="fusionStatus">CLEAR</span></div><div class="fusion-grid"><div><span>LiDAR</span><b id="lidarValue">18.0</b><small>m · variance 0.04</small></div><div><span>Camera</span><b id="cameraValue">19.0</b><small>m · variance 0.16</small></div><div><span>Fused distance</span><b id="fusedValue">18.20</b><small>m · weighted average</small></div><div><span>TTC</span><b id="ttcValue">1.820</b><small>s · threshold 2.0</small></div></div><div class="fusion-foot"><span>Closing speed <b id="closingValue">10.0 m/s</b></span><span>Regen recovered <b id="regenValue">0.000%</b></span></div></article>
+        </div>
+
+        <div class="content-grid mission-grid">
+          <article class="panel route-panel"><div class="panel-title"><div><span class="eyebrow">NAVIGATION / A*</span><h3>Route planner</h3></div><span class="mono" id="routeStatus">15 NODES</span></div><div class="route-layout"><div class="route-map" id="routeMap" aria-label="8 by 8 route map"></div><div class="route-details"><div><span>Position</span><b id="positionValue">(0, 0)</b></div><div><span>Goal</span><b id="goalValue">(7, 7)</b></div><div><span>GPS</span><b id="gpsValue">12.9340, 77.5340</b></div><div><span>Next move</span><b id="routeDirectionValue">RIGHT</b></div><div><span>Progress</span><b id="routeProgressValue">0 / 14</b></div><div><span>Distance</span><b id="routeDistanceValue">14 cells</b></div><div><span>Replans</span><b id="replansValue">0</b></div></div></div><div class="gps-table-wrap"><table class="gps-table"><thead><tr><th>Tick</th><th>Cell</th><th>Latitude</th><th>Longitude</th></tr></thead><tbody id="gpsRows"><tr><td>T+00</td><td>(0, 0)</td><td>12.9340</td><td>77.5340</td></tr></tbody></table></div></article>
+          <article class="panel security-panel"><div class="panel-title"><div><span class="eyebrow">NETWORK SECURITY</span><h3>Attack timeline</h3></div><span class="status-chip" id="securityStatus">MONITORING</span></div><div class="security-stats"><div><b id="securityRejects">0</b><small>Rejected</small></div><div><b id="securityFloods">0</b><small>Flood alerts</small></div><div><b id="securityHeartbeat">OK</b><small>Heartbeat</small></div></div><div class="security-log" id="securityLog"><div class="security-empty">Scheduled checks at T+15, T+16 and T+17.</div></div><div class="security-actions"><button class="secondary-btn" id="runAttackBtn">Run attack sequence</button><button class="text-btn" id="clearSecurity">Clear log</button></div></article>
+        </div>
+
+        <div class="content-grid mission-grid">
+          <article class="panel power-panel"><div class="panel-title"><div><span class="eyebrow">POWERTRAIN CONTROL</span><h3>PID loop & battery model</h3></div><span class="mono" id="controllerMode">CLOSED LOOP</span></div><div class="power-grid"><div><span>Requested</span><b id="requestedValue">40.0</b><small>km/h</small></div><div><span>PID error</span><b id="pidErrorValue">0.0</b><small>km/h</small></div><div><span>PWM duty</span><b id="pwmValue">0.0</b><small>% · 0-100</small></div><div><span>Charge used</span><b id="usedValue">0.000</b><small>% / tick</small></div></div><div class="pwm-bar"><b id="pwmBar"></b></div><div class="power-foot"><span>Pack model: <b>50 Ah</b></span><span>Drive current: <b>100 A × 10 s</b></span><span>Low limit: <b>30 km/h below 20%</b></span></div></article>
+          <article class="panel obd-event-panel"><div class="panel-title"><div><span class="eyebrow">SCHEDULED OBD TASK</span><h3>Tick-60 readout</h3></div><span class="status-chip" id="obdTickStatus">PENDING</span></div><div class="obd-event"><span class="mono" id="obdTickText">Waiting for T+60</span><div id="obdTickData">At T+60 the controller reads PIDs 0D, 05, 5B and active DTCs.</div></div><div class="scheduler-row"><span>Dashboard</span><b>every 5 s</b><span>GPS</span><b>every 5 s</b><span>OBD</span><b>at 60 s</b></div></article>
+        </div>
+      </section>
+
+      <section class="view hidden" id="controlsView"><div class="section-heading"><span class="eyebrow">BODY CONTROL MODULE</span><h2>Manual controls</h2><p>Interact with the same state variables used by the controller simulation.</p></div><div class="content-grid"><article class="panel large-panel"><h3>Vehicle input</h3><div class="form-grid"><label>Requested speed <div class="range-value"><input type="range" id="speedInput" min="0" max="130" value="40"><b id="speedInputValue">40 km/h</b></div></label><label>Coolant temperature <div class="input-line"><input type="number" id="coolantInput" value="25" min="-40" max="150"><span>°C</span><button class="primary-btn" id="applyCoolant">Apply</button></div></label><label>Battery temperature <div class="input-line"><input type="number" id="batteryInput" value="25" min="-40" max="150"><span>°C</span><button class="primary-btn" id="applyBattery">Apply</button></div></label><label>Battery charge <div class="input-line"><input type="number" id="chargeInput" value="80" min="0" max="100"><span>%</span><button class="primary-btn" id="applyCharge">Apply</button></div></label></div></article><article class="panel large-panel"><h3>Simulation controls</h3><p class="muted">Advance the controller one second at a time, or run the complete scenario.</p><div class="button-row"><button class="primary-btn" id="stepBtn">Step +1 sec</button><button class="secondary-btn" id="runBtn">Run 70 sec</button><button class="secondary-btn" id="stopBtn">Emergency stop</button></div><div class="simulation-progress"><div><span>Scenario progress</span><b id="progressText">0 / 70 sec</b></div><div class="progress"><b id="progressBar"></b></div></div><div class="quick-actions"><button data-action="obstacle">Trigger obstacle brake</button><button data-action="v2v">Send V2V BRAKE</button><button data-action="fault">Trigger thermal fault</button></div></article></div></section>
+
+      <section class="view hidden" id="canView"><div class="section-heading"><span class="eyebrow">NETWORK INSPECTOR</span><h2>CAN message monitor</h2><p>Decode known IDs from the fixed-width vehicle network frames.</p></div><div class="content-grid"><article class="panel large-panel"><h3>Identify message ID</h3><div class="input-line can-input"><span>0x</span><input id="canInput" value="100" maxlength="3" inputmode="hex"><button class="primary-btn" id="decodeCan">Decode frame</button></div><div class="can-result" id="canResult"><span class="can-id">0x100</span><div><b>Engine RPM Message</b><small>Known frame · length 2 · checksum valid</small></div><span class="ok">VALID</span></div><div class="known-ids"><button data-can="100">0x100 <span>Engine RPM</span></button><button data-can="101">0x101 <span>Vehicle speed</span></button><button data-can="102">0x102 <span>Engine temperature</span></button><button data-can="1FF">0x1FF <span>Sensor heartbeat</span></button></div></article><article class="panel large-panel"><h3>Network health</h3><div class="network-stats"><div><b id="framesCount">128</b><small>Frames received</small></div><div><b class="green-text">100%</b><small>Checksum pass</small></div><div><b id="rejectCount">0</b><small>Rejected frames</small></div></div><div class="network-log" id="networkLog"><div><span class="ok-dot"></span><span>0x1FF heartbeat validated</span><time>now</time></div><div><span class="ok-dot"></span><span>0x101 vehicle speed updated</span><time>2s</time></div><div><span class="ok-dot"></span><span>0x102 coolant temperature updated</span><time>5s</time></div></div></article></div></section>
+
+      <section class="view hidden" id="diagnosticsView"><div class="section-heading"><span class="eyebrow">ON-BOARD DIAGNOSTICS</span><h2>Vehicle health</h2><p>OBD-II readout and diagnostic trouble code management.</p></div><div class="content-grid"><article class="panel large-panel"><div class="panel-title"><h3>Live OBD-II readout</h3><span class="pill green"><i></i> CONNECTED</span></div><div class="obd-grid"><div><span>PID 0C</span><b id="obdRpm">1,500</b><small>Engine RPM</small></div><div><span>PID 0D</span><b id="obdSpeed">40.0</b><small>Vehicle speed · km/h</small></div><div><span>PID 05</span><b id="obdCoolant">25.0</b><small>Coolant temp · °C</small></div><div><span>PID 5B</span><b id="obdCharge">80.0</b><small>Hybrid battery · %</small></div></div><button class="secondary-btn" id="refreshObd">Refresh diagnostic readout</button></article><article class="panel large-panel"><div class="panel-title"><h3>Diagnostic trouble codes</h3><button class="text-btn" id="clearFault">Clear faults</button></div><div id="faultList" class="fault-list"><div class="no-fault"><span>✓</span><div><b>No active trouble codes</b><small>System is operating within safe limits</small></div></div></div></article></div></section>
+      <footer><span>SmartEV Controller Simulation</span><span class="mono">Safety-first · Observable · Deterministic</span></footer>
+      <section class="panel live-telemetry-panel" aria-label="Live C controller telemetry">
+        <div class="panel-title"><div><span class="eyebrow">LIVE C TELEMETRY</span><h3>Authoritative vehicle readings</h3></div><span class="mono" id="liveTelemetryStatus">WAITING</span></div>
+        <p class="muted">These values come from the latest per-tick C controller telemetry. Manual inputs remain separate controls.</p>
+        <div class="telemetry-readings">
+          <div><span>Battery charge</span><b id="liveChargeValue">80.0</b><small>% · coulomb count + regen</small></div>
+          <div><span>Battery temperature</span><b id="liveBatteryTempValue">25.0</b><small>°C · P0A7E above 60°C</small></div>
+          <div><span>Coolant temperature</span><b id="liveCoolantValue">25.0</b><small>°C · fan hysteresis</small></div>
+          <div><span>Cooling fan</span><b id="liveFanValue">OFF</b><small id="liveFanDetail">C state</small></div>
+          <div><span>Fault codes</span><b id="liveFaultValue">NONE</b><small id="liveFaultDetail">C state</small></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
